@@ -1,0 +1,32 @@
+{
+  "description": "Template tarafından yönetilen (PR ile güncellenen) ve müşteri reposuna özel (asla üzerine yazılmayan) dosya listesi.",
+  "syncPaths": [
+    ".eslintrc.cjs",
+    ".github/workflows/deploy.yml",
+    ".gitignore",
+    "bun.lock",
+    "index.html",
+    "package.json",
+    "scripts/qr-menu-assets-plugin.d.ts",
+    "scripts/qr-menu-assets-plugin.mjs",
+    "src/App.tsx",
+    "src/components",
+    "src/index.css",
+    "src/main.tsx",
+    "src/menu.ts",
+    "src/utils",
+    "src/vite-env.d.ts",
+    "tsconfig.json",
+    "tsconfig.node.json",
+    "vite.config.ts"
+  ],
+  "protectedPaths": [
+    "src/menu.json",
+    "public/images",
+    "README.md",
+    ".github/workflows/sync-template.yml",
+    "scripts/sync-manifest.json",
+    "scripts/sync-targets.json",
+    "scripts/sync-to-customers.mjs"
+  ]
+}

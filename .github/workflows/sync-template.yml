@@ -1,0 +1,48 @@
+name: Sync Template to Customer QR Menus
+
+# Intentionally manual-only: nothing runs automatically on push.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run in dry-run mode (do not push or create PRs)"
+        required: true
+        type: boolean
+        default: true
+      target_repo:
+        description: "Optional single repo (owner/repo). Empty = scripts/sync-targets.json"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout template repo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run template sync
+        env:
+          GH_TOKEN: ${{ secrets.TEMPLATE_SYNC_TOKEN || github.token }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          TARGET_REPO: ${{ inputs.target_repo }}
+        run: |
+          ARGS=()
+          if [ "$DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          if [ -n "$TARGET_REPO" ]; then
+            ARGS+=(--repo "$TARGET_REPO")
+          fi
+          node scripts/sync-to-customers.mjs "${ARGS[@]}"

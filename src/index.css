@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer base {
+  :root {
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      Avenir, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    font-weight: 400;
+
+    color-scheme: light dark;
+    color: #171717;
+    background-color: #ffffff;
+
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color: #f5f5f5;
+      background-color: #171717;
+    }
+  }
+
+  html {
+    touch-action: manipulation;
+    scroll-padding-top: calc(var(--category-bar-height, 3.75rem) + 0.75rem);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  #root {
+    width: 100%;
+    min-width: 0;
+  }
+
+  h1 {
+    font-size: 3.2em;
+    line-height: 1.1;
+  }
+}
+
+/* Horizontal category navigation bar: native scrollspy + scrollability fade hints */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+@supports not (scrollbar-width: none) {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.category-nav-scroller {
+  scroll-target-group: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  --fade-size: 2.25rem;
+  scroll-padding-inline: var(--fade-size);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black var(--fade-start),
+    black calc(100% - var(--fade-end)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black var(--fade-start),
+    black calc(100% - var(--fade-end)),
+    transparent 100%
+  );
+  transition: --fade-start 0.2s ease, --fade-end 0.2s ease;
+}
+
+@supports (mask-clip: no-clip) {
+  .category-nav-scroller {
+    --fade-dir: right;
+    --fade-start-pos: 0;
+    --fade-end-pos: 100%;
+    -webkit-mask-image: none;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 /
+        var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 /
+        var(--fade-end) 100% no-repeat no-clip;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .category-nav-scroller {
+    transition: none;
+    animation: reveal-fade-start linear both, hide-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  }
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+.category-nav-scroller.more-start {
+  --fade-start: var(--fade-size);
+}
+
+.category-nav-scroller.more-end {
+  --fade-end: var(--fade-size);
+}
+
+.category-nav-link:is(:target-current, .target-current) {
+  background-color: #171717;
+  color: #ffffff;
+  border-color: #171717;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+@supports (scroll-target-group: auto) {
+  .category-nav-scroller:not(:has(a:target-current)) .category-nav-link:first-child {
+    background-color: #171717;
+    color: #ffffff;
+    border-color: #171717;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .category-nav-link:is(:target-current, .target-current) {
+    background-color: #ffffff;
+    color: #171717;
+    border-color: #ffffff;
+    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.22);
+  }
+
+  @supports (scroll-target-group: auto) {
+    .category-nav-scroller:not(:has(a:target-current)) .category-nav-link:first-child {
+      background-color: #ffffff;
+      color: #171717;
+      border-color: #ffffff;
+      box-shadow: 0 2px 8px rgba(255, 255, 255, 0.22);
+    }
+  }
+}
